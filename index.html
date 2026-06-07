@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inaba Shigenori Photography</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0c0c;
+  --bg2:#111111;
+  --bg3:#161616;
+  --green:#00ff41;
+  --green2:#00cc33;
+  --green3:rgba(0,255,65,.15);
+  --green4:rgba(0,255,65,.06);
+  --dim:#1a2e1a;
+  --text:#c8c8c8;
+  --text2:#888;
+  --text3:#444;
+  --line:rgba(0,255,65,.12);
+  --ff:'JetBrains Mono',monospace;
+  --ff2:'IBM Plex Mono',monospace;
+}
+html,body{background:var(--bg);color:var(--text);font-family:var(--ff);font-size:13px;line-height:1;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* SCANLINES */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.08) 2px,rgba(0,0,0,.08) 4px);
+}
+
+/* SCROLL PROGRESS */
+#progress-track{position:fixed;top:0;left:0;right:0;z-index:998;height:1px;background:var(--dim)}
+#progress-bar{position:fixed;top:0;left:0;z-index:999;height:1px;width:0%;background:var(--green);box-shadow:0 0 8px var(--green);transition:width .05s linear}
+
+/* SCROLL INDICATOR */
+#scroll-indicator{
+  position:fixed;right:2rem;top:50%;z-index:200;
+  transform:translateY(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:.6rem;
+}
+.si-track{width:1px;height:5rem;background:var(--dim);position:relative;overflow:hidden}
+.si-thumb{position:absolute;top:0;left:0;width:100%;background:var(--green);box-shadow:0 0 4px var(--green);transition:height .1s linear}
+.si-pct{font-size:.45rem;letter-spacing:.15em;color:var(--green2);text-transform:uppercase;writing-mode:vertical-rl;opacity:.7}
+
+/* NAV */
+.nav{
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1rem 2rem;
+  background:var(--bg);
+  border-bottom:1px solid var(--line);
+}
+.nav-prompt{display:flex;align-items:center;gap:.5rem}
+.nav-prompt .cursor{color:var(--green);animation:blink 1s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.nav-name{font-size:.7rem;letter-spacing:.05em;color:var(--green)}
+.nav-links{display:flex;gap:2rem}
+.nav-links a{font-size:.6rem;letter-spacing:.1em;color:var(--text2);transition:color .2s;position:relative}
+.nav-links a::before{content:'./'}
+.nav-links a:hover{color:var(--green)}
+.nav-status{font-size:.55rem;letter-spacing:.1em;color:var(--text3)}
+.nav-status span{color:var(--green2)}
+
+/* HERO */
+.hero{
+  display:grid;
+  grid-template-columns:2fr 1fr;
+  grid-template-rows:56vh 22vh;
+  gap:1px;background:var(--dim);
+  border-bottom:1px solid var(--line);
+}
+.hc{overflow:hidden;position:relative}
+.hc img{filter:grayscale(100%) contrast(1.1) brightness(.7);transition:transform 9s ease,filter .6s}
+.hc:hover img{transform:scale(1.03);filter:grayscale(80%) contrast(1.15) brightness(.85) sepia(20%) hue-rotate(80deg)}
+.hc.main{grid-row:1/3}
+.hc.sub1{grid-column:2;grid-row:1}
+.hc.text{
+  grid-column:2;grid-row:2;
+  background:var(--bg2);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:1.4rem 1.6rem;gap:.5rem;
+  border-left:1px solid var(--line);
+}
+.ht-label{font-size:.5rem;letter-spacing:.2em;color:var(--green2);text-transform:uppercase;margin-bottom:.3rem}
+.ht-h{font-size:.58rem;letter-spacing:.06em;color:var(--text2);line-height:2}
+.ht-h .val{color:var(--text)}
+
+/* OVERLAY on hero images */
+.hc.main::after,.hc.sub1::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(0,255,65,.03) 0%,transparent 60%);
+  pointer-events:none;
+}
+
+/* INDEX BAR */
+.idx{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:.7rem 2rem;border-bottom:1px solid var(--line);
+  background:var(--bg2);
+}
+.idx-left{display:flex;align-items:center;gap:1rem}
+.idx-cmd{font-size:.55rem;letter-spacing:.12em;color:var(--green);text-transform:uppercase}
+.idx-cmd::before{content:'$ ';opacity:.5}
+.idx-count{font-size:.52rem;letter-spacing:.1em;color:var(--text3)}
+.idx-status{font-size:.52rem;color:var(--text3);letter-spacing:.08em}
+.idx-status span{color:var(--green2)}
+
+/* WORKS GRID */
+.works{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--dim)}
+.work{position:relative;overflow:hidden;aspect-ratio:3/4;background:var(--bg3);cursor:pointer}
+.work img{filter:grayscale(100%) contrast(1.05) brightness(.75);transition:filter .5s,transform .7s}
+.work:hover img{transform:scale(1.04);filter:grayscale(70%) contrast(1.1) brightness(.9) sepia(15%) hue-rotate(80deg)}
+.wi{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:1rem 1.2rem;
+  background:linear-gradient(transparent,rgba(0,0,0,.95));
+  opacity:0;transform:translateY(4px);
+  transition:opacity .3s,transform .3s;
+}
+.work:hover .wi{opacity:1;transform:translateY(0)}
+.w-file{font-size:.5rem;letter-spacing:.12em;color:var(--green2);margin-bottom:.3rem}
+.w-file::before{content:'~/works/'}
+.wn{font-size:.6rem;letter-spacing:.06em;color:var(--text);margin-bottom:.2rem}
+.wy{font-size:.5rem;letter-spacing:.1em;color:var(--text3)}
+
+/* Work number overlay */
+.w-num{
+  position:absolute;top:.8rem;left:.9rem;
+  font-size:.48rem;letter-spacing:.1em;color:var(--green);opacity:.5;
+}
+
+/* TICKER */
+.ticker-wrap{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.55rem 0;background:var(--bg2)}
+.ticker{display:flex;gap:3rem;animation:tick 30s linear infinite;width:max-content}
+.ticker span{font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text3);white-space:nowrap}
+.ticker .sep{color:var(--green);opacity:.4}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* STRIP */
+.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--dim)}
+.sc{overflow:hidden;aspect-ratio:1/1.35;background:var(--bg3);position:relative}
+.sc img{filter:grayscale(100%) contrast(1.05) brightness(.7);transition:filter .5s,transform .7s}
+.sc:hover img{transform:scale(1.05);filter:grayscale(60%) brightness(.9) sepia(15%) hue-rotate(80deg)}
+
+/* STATEMENT */
+.stmt{
+  display:grid;grid-template-columns:22rem 1fr;
+  gap:0;border-top:1px solid var(--line);
+}
+.stmt-left{
+  padding:3rem 2rem;border-right:1px solid var(--line);
+  display:flex;flex-direction:column;gap:1.2rem;
+}
+.stmt-cmd{font-size:.55rem;letter-spacing:.12em;color:var(--green);display:flex;align-items:center;gap:.4rem}
+.stmt-cmd::before{content:'>';color:var(--green2);margin-right:.2rem}
+.stmt-meta{display:flex;flex-direction:column;gap:.5rem}
+.stmt-row{display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid rgba(0,255,65,.06)}
+.stmt-key{font-size:.52rem;letter-spacing:.1em;color:var(--text3);text-transform:uppercase}
+.stmt-val{font-size:.52rem;letter-spacing:.06em;color:var(--text2)}
+.stmt-right{padding:3rem 2.5rem;display:flex;flex-direction:column;justify-content:center;gap:1.5rem}
+.stmt-body{font-family:var(--ff2);font-size:.82rem;font-weight:300;letter-spacing:.04em;line-height:2.4;color:var(--text2)}
+.stmt-body .comment{color:var(--text3)}
+.stmt-name{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--green);margin-top:.5rem}
+.stmt-name::before{content:'— '}
+
+/* FOOTER */
+.foot{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1rem 2rem;border-top:1px solid var(--line);
+  background:var(--bg2);
+}
+.f-left{display:flex;align-items:center;gap:1.5rem}
+.f-copy{font-size:.5rem;letter-spacing:.12em;color:var(--text3);text-transform:uppercase}
+.f-pid{font-size:.5rem;letter-spacing:.08em;color:var(--text3)}
+.f-pid span{color:var(--green2)}
+.f-links{display:flex;gap:2rem}
+.f-links a{font-size:.5rem;letter-spacing:.15em;text-transform:uppercase;color:var(--text3);transition:color .2s}
+.f-links a:hover{color:var(--green)}
+</style>
+</head>
+<body>
+
+<div id="progress-track"></div>
+<div id="progress-bar"></div>
+
+<div id="scroll-indicator">
+  <div class="si-track"><div class="si-thumb" id="si-thumb"></div></div>
+  <span class="si-pct" id="si-pct">000</span>
+</div>
+
+<header class="nav">
+  <div class="nav-prompt">
+    <span class="cursor">▊</span>
+    <span class="nav-name">inaba@photography:~$</span>
+  </div>
+  <nav class="nav-links">
+    <a href="#">works</a>
+    <a href="#">about</a>
+    <a href="#">contact</a>
+  </nav>
+  <span class="nav-status">status: <span>online</span></span>
+</header>
+
+<section class="hero">
+  <div class="hc main">
+    <img src="https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1000&q=90&auto=format&fit=crop" alt="">
+  </div>
+  <div class="hc sub1">
+    <img src="https://images.unsplash.com/photo-1500916434205-0c77489c6cf7?w=600&q=85&auto=format&fit=crop" alt="">
+  </div>
+  <div class="hc text">
+    <p class="ht-label">sys.info</p>
+    <div class="ht-h">
+      <div>role&nbsp;&nbsp;&nbsp;: <span class="val">photographer</span></div>
+      <div>base&nbsp;&nbsp;&nbsp;: <span class="val">miyazaki, jp</span></div>
+      <div>active : <span class="val">2015 — 2026</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="idx">
+  <div class="idx-left">
+    <span class="idx-cmd">ls ./selected-works</span>
+    <span class="idx-count">9 files found</span>
+  </div>
+  <span class="idx-status">sort: <span>date desc</span></span>
+</div>
+
+<section class="works">
+  <div class="work">
+    <span class="w-num">001</span>
+    <img src="https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=500&q=85&auto=format&fit=crop" alt="">
+    <div class="wi"><p class="w-file">facade.jpg</p><p class="wn">Facade</p><p class="wy">2026</p></div>
+  </div>
+  <div class="work">
+    <span class="w-num">002</span>
+    <img src="https://images.unsplash.com/photo-1494522855154-9297ac14b55f?w=500&q=85&auto=format&fit=crop" alt="">
+    <div class="wi"><p class="w-file">shadow.jpg</p><p class="wn">Shadow</p><p class="wy">2026</p></div>
+  </div>
+  <div class="work">
+    <span class="w-num">003</span>
+    <img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=500&q=85&auto=format&fit=crop" alt="">
+    <div class="wi"><p class="w-file">city.jpg</p><p class="wn">City</p><p class="wy">2025</p></div>
+  </div>
+  <div class="work">
+    <span class="w-num">004</span>
+    <img src="https://images.unsplash.com/photo-1448630360428-65456885c650?w=500&q=85&auto=format&fit=crop" alt="">
+    <div class="wi"><p class="w-file">fog.jpg</p><p class="wn">Fog</p><p class="wy">2025</p></div>
+  </div>
+  <div class="work">
+    <span class="w-num">005</span>
+    <img src="https://images.unsplash.com/photo-1465447142348-e9952c393450?w=500&q=85&auto=format&fit=crop" alt="">
+    <div class="wi"><p class="w-file">stair.jpg</p><p class="wn">Stair</p><p class="wy">2024</p></div>
+  </div>
+  <div class="work">
+    <span class="w-num">006</span>
+    <img src="https://images.unsplash.com/photo-1470770903676-69b98201ea1c?w=500&q=85&auto=format&fit=crop" alt="">
+    <div class="wi"><p class="w-file">horizon.jpg</p><p class="wn">Horizon</p><p class="wy">2024</p></div>
+  </div>
+  <div class="work">
+    <span class="w-num">007</span>
+    <img src="https://images.unsplash.com/photo-1519834785169-98be25ec3f84?w=500&q=85&auto=format&fit=crop" alt="">
+    <div class="wi"><p class="w-file">station.jpg</p><p class="wn">Station</p><p class="wy">2023</p></div>
+  </div>
+  <div class="work">
+    <span class="w-num">008</span>
+    <img src="https://images.unsplash.com/photo-1444080748397-f442aa95c3e5?w=500&q=85&auto=format&fit=crop" alt="">
+    <div class="wi"><p class="w-file">night.jpg</p><p class="wn">Night</p><p class="wy">2023</p></div>
+  </div>
+  <div class="work">
+    <span class="w-num">009</span>
+    <img src="https://images.unsplash.com/photo-1508739773434-c26b3d09e071?w=500&q=85&auto=format&fit=crop" alt="">
+    <div class="wi"><p class="w-file">light.jpg</p><p class="wn">Light</p><p class="wy">2022</p></div>
+  </div>
+</section>
+
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span>inaba_shigenori</span><span class="sep">//</span>
+    <span>photography</span><span class="sep">//</span>
+    <span>miyazaki_japan</span><span class="sep">//</span>
+    <span>2015_2026</span><span class="sep">//</span>
+    <span>architecture</span><span class="sep">//</span>
+    <span>portrait</span><span class="sep">//</span>
+    <span>landscape</span><span class="sep">//</span>
+    <span>documentary</span><span class="sep">//</span>
+    <span>inaba_shigenori</span><span class="sep">//</span>
+    <span>photography</span><span class="sep">//</span>
+    <span>miyazaki_japan</span><span class="sep">//</span>
+    <span>2015_2026</span><span class="sep">//</span>
+    <span>architecture</span><span class="sep">//</span>
+    <span>portrait</span><span class="sep">//</span>
+    <span>landscape</span><span class="sep">//</span>
+    <span>documentary</span><span class="sep">//</span>
+  </div>
+</div>
+
+<section class="strip">
+  <div class="sc"><img src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=400&q=85&auto=format&fit=crop" alt=""></div>
+  <div class="sc"><img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&q=85&auto=format&fit=crop" alt=""></div>
+  <div class="sc"><img src="https://images.unsplash.com/photo-1542909168-82c3e7fdca5c?w=400&q=85&auto=format&fit=crop" alt=""></div>
+  <div class="sc"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&q=85&auto=format&fit=crop" alt=""></div>
+  <div class="sc"><img src="https://images.unsplash.com/photo-1552058544-f2b08422138a?w=400&q=85&auto=format&fit=crop" alt=""></div>
+</section>
+
+<section class="stmt">
+  <div class="stmt-left">
+    <p class="stmt-cmd">cat ./profile.json</p>
+    <div class="stmt-meta">
+      <div class="stmt-row"><span class="stmt-key">name</span><span class="stmt-val">inaba shigenori</span></div>
+      <div class="stmt-row"><span class="stmt-key">base</span><span class="stmt-val">miyazaki, jp</span></div>
+      <div class="stmt-row"><span class="stmt-key">since</span><span class="stmt-val">2015</span></div>
+      <div class="stmt-row"><span class="stmt-key">genre</span><span class="stmt-val">arch / portrait / land</span></div>
+      <div class="stmt-row"><span class="stmt-key">contact</span><span class="stmt-val">mail@inaba.jp</span></div>
+    </div>
+  </div>
+  <div class="stmt-right">
+    <p class="stmt-body">
+      <span class="comment">// statement</span><br>
+      光量、構造、余白。<br>
+      撮影とは余分なものを<br>
+      取り除く行為である。<br>
+      宮崎を拠点に、建築・風景・<br>
+      人物を記録する。
+    </p>
+    <p class="stmt-name">Inaba Shigenori</p>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="f-left">
+    <span class="f-copy">© 2026</span>
+    <span class="f-pid">pid: <span>4721</span> | uptime: <span>365d</span></span>
+  </div>
+  <div class="f-links">
+    <a href="#">instagram</a>
+    <a href="#">contact</a>
+  </div>
+</footer>
+
+<script>
+const bar=document.getElementById('progress-bar');
+const thumb=document.getElementById('si-thumb');
+const pct=document.getElementById('si-pct');
+function update(){
+  const s=window.scrollY;
+  const h=document.documentElement.scrollHeight-window.innerHeight;
+  const p=h>0?Math.round(s/h*100):0;
+  bar.style.width=p+'%';
+  thumb.style.height=p+'%';
+  pct.textContent=String(p).padStart(3,'0');
+}
+window.addEventListener('scroll',update,{passive:true});
+update();
+</script>
+</body>
+</html>
